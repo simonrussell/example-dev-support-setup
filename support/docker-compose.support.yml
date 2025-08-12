@@ -1,0 +1,45 @@
+name: myappname_support
+services:
+  postgres:
+    container_name: myappname-support-postgres
+    image: "postgres:17"
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_password
+      PGPASSWORD: postgres_password
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    networks:
+      main:
+        ipv4_address: 172.36.10.10
+
+  postgres-tools:
+    container_name: myappname-support-postgres-tools
+    image: "postgres:17"
+    profiles: ["postgres-tools"]
+    networks:
+      - main
+
+  myappname:
+    container_name: myappname
+    image: myappname
+    build:
+      context: ..
+    environment:
+      DATABASE_URL: postgres://postgres:postgres_password@myappname-support-postgres:5432/myappname_development
+    networks:
+      main:
+        ipv4_address: 172.36.10.11
+
+volumes:
+  postgres:
+
+networks:
+  main:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.36.0.0/16
+          gateway: 172.36.10.1

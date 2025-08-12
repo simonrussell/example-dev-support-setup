@@ -1,0 +1,10 @@
+#!/bin/bash
+
+set -e
+
+if [ "--server" = "$1" ]; then
+  $(dirname $0)/docker-compose build
+  $(dirname $0)/docker-compose up --remove-orphans
+else
+  $(dirname $0)/docker-compose up --no-build --remove-orphans postgres
+fi
